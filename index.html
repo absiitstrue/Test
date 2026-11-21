@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>testform</title>
+<style>
+body{margin:0;padding:24px;background:#0f1115;color:#e6e8ec;font-family:monospace,sans-serif;line-height:1.5}
+.box{max-width:720px;margin:0 auto;background:#171a21;border:1px solid #2b303c;padding:20px}
+.bar{display:flex;justify-content:space-between;color:#9aa3b2;font-size:14px;margin-bottom:12px}
+.q{font-size:18px;margin:12px 0 16px}
+.opts{display:flex;flex-direction:column;gap:8px}
+button.opt{text-align:left;padding:10px 12px;background:#1f2430;color:#e6e8ec;border:1px solid #343b4b;cursor:pointer;font-family:inherit;font-size:14px}
+button.opt:hover:not(:disabled){border-color:#6b8afd}
+button.opt:disabled{cursor:default;opacity:0.9}
+button.ok{background:#1b3b28;border-color:#2e7d4f}
+button.bad{background:#3d1c22;border-color:#a8384b}
+.fb{margin-top:16px;padding:12px;background:#12151b;border-left:3px solid #6b8afd;display:none}
+.next{margin-top:14px;padding:10px 16px;background:#2a489e;color:#fff;border:none;cursor:pointer;font-family:inherit;font-size:14px;display:none}
+.res{display:none}
+</style>
+</head>
+<body>
+<div class="box">
+<div id="quiz">
+<div class="bar"><span id="pos"></span><span id="pts"></span></div>
+<div class="q" id="q"></div>
+<div class="opts" id="opts"></div>
+<div class="fb" id="fb"></div>
+<button class="next" id="next">дальше</button>
+</div>
+<div class="res" id="res">
+<div class="q" id="final"></div>
+<button class="next" id="again" style="display:inline-block">заново</button>
+</div>
+</div>
+<script>
+const data = [
+  {
+    q: 'что такое кибербуллинг в сети',
+    opts: [
+      'а регулярная травля и оскорбления в мессенджерах соцсетях или играх',
+      'б сканирование открытых портов сервера для поиска уязвимостей',
+      'в подмена днс записей для перенаправления пользователей на фейковый сайт',
+      'г внедрение вредоносного кода в базу данных через форму поиска'
+    ],
+    ans: 0,
+    exp: 'верный вариант а кибербуллинг это систематическая травля запугивание или унижение человека с помощью цифровых платформ'
+  },
+  {
+    q: 'какой шаг лучше всего помогает защититься от кибербуллинга в чатах и соцсетях',
+    opts: [
+      'а заблокировать обидчика сохранить доказательства и ограничить настройки приватности',
+      'б отправить в ответ агрессивное сообщение и опубликовать личные данные обидчика',
+      'в отключить антивирус и сменить пароль на роутере',
+      'г открыть все профили и разрешить сообщения от любых незнакомцев'
+    ],
+    ans: 0,
+    exp: 'верный вариант а блокировка сохранение доказательств и закрытие личных сообщений снижают давление и помогают при обращении в поддержку'
+  },
+  {
+    q: 'в чем главная опасность фишинговых и фейковых сайтов',
+    opts: [
+      'а они копируют дизайн известных сервисов чтобы украсть логины пароли или данные карт',
+      'б они автоматически разгоняют кулеры видеокарты до максимума',
+      'в они удаляют системные разделы диска без подтверждения пользователя',
+      'г они ускоряют загрузку страниц за счет отключения шифрования'
+    ],
+    ans: 0,
+    exp: 'верный вариант а фишинговые сайты маскируются под легитимные ресурсы чтобы выманить логины пароли и платежные данные'
+  },
+  {
+    q: 'как чаще всего распознать поддельный сайт при входе в аккаунт',
+    opts: [
+      'а проверить точный адрес в адресной строке обратить внимание на опечатки в домене и подозрительные ссылки',
+      'б доверять любому сайту если на нем есть иконка замка',
+      'в вводить пароль только через всплывающие окна из рекламных баннеров',
+      'г смотреть на яркость кнопок и скорость анимации на странице'
+    ],
+    ans: 0,
+    exp: 'верный вариант а злоумышленники часто регистрируют похожие домены с опечатками поэтому проверка домена обязательна'
+  },
+  {
+    q: 'что такое вишинг в контексте социальной инженерии и мошенничества',
+    opts: [
+      'а голосовой фишинг или выманивание данных и действий по телефону или голосовым звонкам',
+      'б атака на сервер через переполнение буфера в графическом драйвере',
+      'в подбор пароля по словарю через ssh подключение',
+      'г подмена мак адреса сетевой карты в локальной сети'
+    ],
+    ans: 0,
+    exp: 'верный вариант а вишинг это звонки или голосовые сообщения с целью выманить коды пароли или деньги'
+  },
+  {
+    q: 'какой признак чаще всего выдает мошеннический звонок в стиле вишинга',
+    opts: [
+      'а давление срочность просьба назвать код из смс или перевести средства на безопасный счет',
+      'б звонок в рабочее время с предложением прочитать официальную документацию на сайте',
+      'в отказ собеседника спрашивать пароли и коды подтверждения',
+      'г вежливое предложение самому перезвонить по номеру с официального сайта'
+    ],
+    ans: 0,
+    exp: 'верный вариант а мошенники создают срочность и требуют коды из смс или перевод денег якобы на безопасный счет'
+  },
+  {
+    q: 'что такое xss атака межсайтовый скриптинг на веб приложении',
+    opts: [
+      'а внедрение и выполнение вредоносного javascript кода в браузере других пользователей',
+      'б перехват трафика на физическом кабеле с помощью осциллографа',
+      'в подбор пароля к базе данных напрямую через bios',
+      'г физическое отключение питания сервера в дата центре'
+    ],
+    ans: 0,
+    exp: 'верный вариант а при xss вредоносный скрипт внедряется и исполняется в браузере пользователей'
+  },
+  {
+    q: 'какая мера лучше всего защищает от xss при выводе пользовательских данных на страницу',
+    opts: [
+      'а контекстное экранирование и санитизация данных перед вставкой в html и скрипт',
+      'б хранение паролей в открытом текстовом файле без хеширования',
+      'в отключение https на всем сайте',
+      'г разрешение выполнения любых тегов script из пользовательского ввода'
+    ],
+    ans: 0,
+    exp: 'верный вариант а экранирование и санитизация не дают браузеру выполнить пользовательский ввод как код'
+  },
+  {
+    q: 'что такое sql инъекция при атаке на веб приложение и сервер',
+    opts: [
+      'а внедрение вредоносного sql кода во входные параметры чтобы изменить логику запроса к базе данных',
+      'б атака на экран монитора с помощью ярких мерцающих кадров',
+      'в замена жесткого диска на твердотельный накопитель без переноса данных',
+      'г блокировка клавиатуры через комбинацию клавиш в терминале'
+    ],
+    ans: 0,
+    exp: 'верный вариант а sql инъекция меняет структуру запроса к базе данных через необработанный ввод'
+  },
+  {
+    q: 'какой способ надежнее всего предотвращает sql инъекции',
+    opts: [
+      'а использование параметризованных запросов или подготовленных выражений',
+      'б скрытие названия таблицы в комментариях на странице',
+      'в уменьшение длины пароля администратора до трех символов',
+      'г перезагрузка веб сервера каждые пять минут'
+    ],
+    ans: 0,
+    exp: 'верный вариант а параметризованные запросы отделяют данные от sql команд и блокируют инъекцию'
+  }
+];
+
+let cur = 0;
+let pts = 0;
+
+const pos = document.getElementById('pos');
+const ptsEl = document.getElementById('pts');
+const qEl = document.getElementById('q');
+const optsEl = document.getElementById('opts');
+const fbEl = document.getElementById('fb');
+const nextEl = document.getElementById('next');
+const quizEl = document.getElementById('quiz');
+const resEl = document.getElementById('res');
+const finalEl = document.getElementById('final');
+const againEl = document.getElementById('again');
+
+function draw() {
+  const item = data[cur];
+  pos.textContent = (cur + 1) + ' / ' + data.length;
+  ptsEl.textContent = 'баллы ' + pts;
+  qEl.textContent = item.q;
+  optsEl.innerHTML = '';
+  fbEl.style.display = 'none';
+  fbEl.textContent = '';
+  nextEl.style.display = 'none';
+  nextEl.textContent = cur < data.length - 1 ? 'дальше' : 'итог';
+
+  item.opts.forEach((label, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt';
+    btn.textContent = label;
+    btn.onclick = () => pick(idx, btn);
+    optsEl.appendChild(btn);
+  });
+}
+
+function pick(idx, btn) {
+  const item = data[cur];
+  const all = optsEl.querySelectorAll('button');
+  all.forEach(b => b.disabled = true);
+
+  if (idx === item.ans) {
+    pts++;
+    ptsEl.textContent = 'баллы ' + pts;
+    btn.classList.add('ok');
+    fbEl.textContent = 'да верно';
+  } else {
+    btn.classList.add('bad');
+    all[item.ans].classList.add('ok');
+    fbEl.textContent = item.exp;
+  }
+
+  fbEl.style.display = 'block';
+  nextEl.style.display = 'inline-block';
+}
+
+nextEl.onclick = () => {
+  cur++;
+  if (cur < data.length) {
+    draw();
+  } else {
+    quizEl.style.display = 'none';
+    resEl.style.display = 'block';
+    finalEl.textContent = 'баллы ' + pts + ' из ' + data.length;
+  }
+};
+
+againEl.onclick = () => {
+  cur = 0;
+  pts = 0;
+  resEl.style.display = 'none';
+  quizEl.style.display = 'block';
+  draw();
+};
+
+draw();
+</script>
+</body>
+</html>
